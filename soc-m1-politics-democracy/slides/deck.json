@@ -1,0 +1,39 @@
+{
+ "title": "정치는 왜 필요하고, 왜 민주적이어야 할까",
+ "order": [
+  "cover",
+  "s1",
+  "c1",
+  "b1",
+  "f1",
+  "b2",
+  "q1",
+  "s2",
+  "c2",
+  "b3",
+  "f2",
+  "q2",
+  "q3",
+  "end"
+ ],
+ "sections": {
+  "intro": {
+   "description": "정치의 의미와 역할",
+   "start": "cover"
+  },
+  "democracy": {
+   "description": "민주주의의 의미와 필요성",
+   "start": "s2"
+  },
+  "wrap": {
+   "description": "정리",
+   "start": "end"
+  }
+ },
+ "faces": {
+  "noto-sans-kr": {
+   "family": "Noto Sans KR",
+   "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+  }
+ }
+}

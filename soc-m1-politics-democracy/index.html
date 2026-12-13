@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정치는 왜 필요하고, 왜 민주적이어야 할까</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 16:9 무대(슬라이드 1920×1080을 축소) + 아래 자막 띠 + 재생 컨트롤 + 장면 목록. 테마 토큰은 과목(과학) 팔레트. */
+:root{
+  --bg:#f6f2ea; --fg:#1f2a37; --muted:#6b7280; --panel:#ffffff; --line:#e6dcc5;
+  --accent:#8a6d3b; --accent-ink:#6b5226; --warm:#fbf3e4; --warm-ink:#9a4f17;
+  --sub-bg:rgba(20,30,40,.82); --sub-fg:#ffffff;
+  --font:'Noto Sans KR','Malgun Gothic',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121a17;--fg:#e9eee9;--muted:#9aa5a0;--panel:#1b2622;--line:#2d3f37;--accent:#d2b47a;--accent-ink:#e6cc98;--warm:#2a2418;--warm-ink:#f0b067;--sub-bg:rgba(0,0,0,.75);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a17;--fg:#e9eee9;--muted:#9aa5a0;--panel:#1b2622;--line:#2d3f37;--accent:#d2b47a;--accent-ink:#e6cc98;--warm:#2a2418;--warm-ink:#f0b067;--sub-bg:rgba(0,0,0,.75);color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.25rem;margin:0;font-weight:700}
+header p{margin:0;color:var(--muted);font-size:.9rem}
+.stage-box{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:#fbf9f4;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 24px rgba(60,45,20,.12)}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:128px;box-sizing:border-box;display:none;font-family:var(--font);color:#1f2a37;word-break:keep-all}
+.slide.on{display:block}
+.slide h1{font-size:104px;font-weight:700;line-height:1.1;margin:0}
+.slide h2{font-size:72px;font-weight:700;line-height:1.15;margin:0}
+.slide p{margin:0}
+.slide ul{margin:0;padding-left:1.1em}
+.eyebrow{font-size:36px;font-weight:600;color:#8a6d3b}
+.body40{font-size:40px;line-height:1.5;color:#374151}
+.card{background:#fff;border-radius:20px;padding:28px 40px;font-size:40px;line-height:1.4}
+.opt{background:#fff;border:3px solid #ecd3a8;border-radius:20px;padding:32px;font-size:40px;line-height:1.4;cursor:pointer;flex:1}
+.opt:hover{border-color:#c99a4f}
+.opt.right{border-color:#2f7d4f;background:#e6f3ea}
+.opt.wrong{border-color:#d9534f;background:#fdecec}
+[data-build]{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+[data-build].in{opacity:1;transform:none}
+.footer{position:absolute;left:128px;bottom:64px;font-size:32px;color:#6b7280}
+/* 캐릭터 레이어 */
+#char{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform}
+#char svg{display:block;overflow:visible}
+#char.flip svg{transform:scaleX(-1)}
+.arm{transform-box:fill-box;transform-origin:50% 0}
+#arm-l,#arm-r{transform-box:fill-box}#arm-l{transform-origin:100% 15%}#arm-r{transform-origin:0 15%}
+.eye-happy,.mouth-open,.brow{opacity:0}
+#char.happy .eye-open{opacity:0}#char.happy .eye-happy{opacity:1}
+#char.talk .mouth-smile{opacity:0}#char.talk .mouth-open{opacity:1}
+#char.curious .brow{opacity:1}#char.curious .mouth-smile{display:none}#char.curious .mouth-flat{opacity:1}
+.mouth-flat{opacity:0}
+#char.point #arm-l{transform:rotate(60deg)}
+#char.explain #arm-l{transform:rotate(30deg)}#char.explain #arm-r{transform:rotate(-30deg)}
+#char.celebrate #arm-l{transform:rotate(150deg)}#char.celebrate #arm-r{transform:rotate(-150deg)}
+#char.curious .head{transform:rotate(-8deg)}#char.curious #arm-r{transform:rotate(-70deg)}
+.head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s}
+#arm-l,#arm-r{transition:transform .5s ease}
+@keyframes walkIn{from{transform:translateX(var(--walk-from)) translateY(0)}60%{transform:translateX(calc(var(--walk-from) * .2)) translateY(-14px)}to{transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes wave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-120deg)}}
+@keyframes nod{0%,100%{transform:translateY(0)}30%{transform:translateY(10px)}60%{transform:translateY(0)}80%{transform:translateY(8px)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-60px) scale(1.04)}60%{transform:translateY(0) scale(.97)}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes rise{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+.eye-open{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s infinite}
+#char.talk .mouth-open{transform-box:fill-box;transform-origin:50% 0;animation:talk .28s infinite}
+#char.anim-walk{animation:walkIn 1.8s cubic-bezier(.3,.7,.3,1) both}
+#char.anim-fade{animation:fadeIn .6s both}
+#char.anim-rise{animation:rise .6s ease-out both}
+#char.anim-pop{animation:pop .5s ease-out both}
+#char.act-wave #arm-r{animation:wave .45s 4}
+#char.act-nod .head{animation:nod 1s}
+#char.act-jump{animation:jump .9s ease-out}
+#char.act-bob{animation:bob .8s 2}
+.bubble{position:absolute;background:#fff;border:4px solid #2b2d42;border-radius:20px;padding:22px 28px;font-size:32px;line-height:1.3;text-align:center;width:372px;box-sizing:border-box}
+.bubble::after{content:"";position:absolute;right:30px;bottom:-26px;border:14px solid transparent;border-top-color:#2b2d42;border-right-color:#2b2d42}
+.subs{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:80%;background:var(--sub-bg);color:var(--sub-fg);font-size:clamp(14px,2.2vw,30px);line-height:1.35;padding:.35em .8em;border-radius:.4em;text-align:center;white-space:pre-line}
+.subs:empty{display:none}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:.55em 1em;border-radius:10px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.prog{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;min-width:7.5em}
+label.tog{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--muted)}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.scenes button{text-align:left;font-weight:500;font-size:.85rem;line-height:1.3;padding:.5em .7em}
+.scenes button.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.scenes button small{display:block;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header><h1>정치는 왜 필요하고, 왜 민주적이어야 할까</h1><p>중1 사회 · Ⅸ. 민주주의와 시민 · 1. 정치와 민주주의 · 약 5분 42초 · 장면 14개</p></header>
+
+<div class="stage-box" id="box">
+  <div class="stage" id="stage">
+
+    <section class="slide" id="sl-cover" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:32px;height:100%;width:1100px">
+        <p class="eyebrow" data-build="0.3">중학교 1학년 사회 · Ⅸ. 민주주의와 시민</p>
+        <h1 data-build="0.6">정치는 왜 필요하고,<br>왜 민주적이어야 할까</h1>
+        <p class="body40" style="color:#4b5563" data-build="1">갈등을 함께 풀어 가는 방법</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sl-s1" style="background:#efe8d8">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:24px;height:100%;width:1200px">
+        <p style="font-size:120px;font-weight:700;color:#8a6d3b;line-height:1" data-build="0.2">01</p>
+        <h2 data-build="0.5">정치란 무엇일까</h2>
+        <p class="body40" style="color:#4b5563" data-build="0.8">생각이 부딪칠 때 필요한 일</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sl-c1" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
+        <h2>정치</h2>
+        <p style="font-size:56px;line-height:1.45;width:1180px" data-build="1">공동체 구성원 사이의 <b style="color:#6b5226">갈등</b>을 <b>조정</b>하고 <b>해결</b>해 나가는 활동</p>
+        <p class="body40" style="color:#4b5563;width:1180px" data-build="15">좁은 뜻으로는 국가 권력을 얻고, 지키고, 행사하는 활동</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sl-b1" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <h2>생활 속의 정치</h2>
+        <ul class="body40" style="width:1380px">
+          <li data-build="1">아파트 주민들이 전기차 충전 구역을 두고 회의한다</li>
+          <li data-build="8">노동자와 사용자가 최저 임금을 두고 협상한다</li>
+          <li data-build="15">학교가 '채식하는 날' 운영을 두고 의견을 모은다</li>
+          <li data-build="22">학급 회의에서 청소 당번 정하는 방법을 정한다</li>
+        </ul>
+      </div>
+      <p class="footer">Ⅸ-1 정치와 민주주의 · 4</p>
+    </section>
+
+    <section class="slide" id="sl-f1" style="background:#fbf9f4">
+      <h2>정치의 역할</h2><div style="position:absolute;left:416px;top:300px;width:1376px;display:flex;flex-direction:column;gap:28px"><p class="body40" data-build="0.5" style="color:#4b5563">정치는 공동체에서 이런 일을 합니다</p><div style="display:flex;gap:32px;height:440px"><div data-build="2" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:20px"><p style="font-size:56px;font-weight:700;color:#8a6d3b;line-height:1">①</p><p style="font-size:44px;font-weight:700;line-height:1.25">공동체의 문제 해결</p><p class="body40" style="font-size:36px">함께 결정해<br>문제를 풀어 간다</p></div><div data-build="9" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:20px"><p style="font-size:56px;font-weight:700;color:#8a6d3b;line-height:1">②</p><p style="font-size:44px;font-weight:700;line-height:1.25">사회 질서 유지</p><p class="body40" style="font-size:36px">갈등을 조정해<br>사회를 안정시킨다</p></div><div data-build="16" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:20px"><p style="font-size:56px;font-weight:700;color:#8a6d3b;line-height:1">③</p><p style="font-size:44px;font-weight:700;line-height:1.25">발전 방향 제시</p><p class="body40" style="font-size:36px">공동체가 나아갈<br>방향을 정한다</p></div></div></div>
+    </section>
+
+    <section class="slide" id="sl-b2" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <h2>정치가 필요한 까닭</h2>
+        <ul class="body40" style="width:1380px">
+          <li data-build="1">자원과 기회는 한정되어 있다</li>
+          <li data-build="6">사람마다 원하는 것이 다르다</li>
+          <li data-build="11">갈등을 내버려 두면 공동체가 흔들린다</li>
+          <li data-build="16">그래서 <b style="color:#6b5226">함께 정하고 따르는 과정</b>이 필요하다</li>
+        </ul>
+      </div>
+      <p class="footer">Ⅸ-1 정치와 민주주의 · 6</p>
+    </section>
+
+    <section class="slide" id="sl-q1" style="background:#fbf3e4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <p class="eyebrow" style="color:#9a4f17">생각해 보기</p>
+        <h2 style="font-size:64px;line-height:1.25">다음 중 넓은 의미의 정치에 해당하는 것은?</h2>
+      </div>
+      <div style="position:absolute;left:576px;top:500px;width:1216px;display:flex;flex-direction:column;gap:32px" data-build="6">
+        <div style="display:flex;gap:32px"><div class="opt" data-ans="0">① 혼자 오늘 입을 옷을 고르는 일</div><div class="opt" data-ans="1">② 학급 회의로 청소 당번을 정하는 일</div></div><div style="display:flex;gap:32px"><div class="opt" data-ans="0">③ 도서관에서 조용히 책을 읽는 일</div><div class="opt" data-ans="0">④ 친구와 영화를 보러 가는 일</div></div>
+      </div>
+      <div class="bubble" style="left:152px;top:520px" data-build="2">함께 정하는 일은?</div>
+    </section>
+
+    <section class="slide" id="sl-s2" style="background:#efe8d8">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:24px;height:100%;width:1200px">
+        <p style="font-size:120px;font-weight:700;color:#8a6d3b;line-height:1" data-build="0.2">02</p>
+        <h2 data-build="0.5">민주주의는 왜 필요할까</h2>
+        <p class="body40" style="color:#4b5563" data-build="0.8">모두가 주인이 되는 방식</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sl-c2" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:40px;height:100%">
+        <h2>민주주의</h2>
+        <p style="font-size:56px;line-height:1.45;width:1180px" data-build="1">모든 국민이 나라의 <b style="color:#6b5226">주인</b>으로서 함께 다스리는 정치</p>
+        <p class="body40" style="color:#4b5563;width:1180px" data-build="14">오늘날에는 생활 속의 태도와 방식으로까지 넓어졌다</p>
+      </div>
+    </section>
+
+    <section class="slide" id="sl-b3" style="background:#fbf9f4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <h2>두 지역의 선택</h2>
+        <div style="display:flex;gap:40px;width:1380px">
+          <div data-build="1" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 40px;display:flex;flex-direction:column;gap:16px">
+            <p style="font-size:44px;font-weight:700;color:#9b3a2e">A시</p>
+            <p class="body40">주민 의견을 묻지 않고<br>시설 위치를 정했다</p>
+            <p class="body40">→ 주민 반발, 갈등이 길어짐</p>
+          </div>
+          <div data-build="14" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 40px;display:flex;flex-direction:column;gap:16px">
+            <p style="font-size:44px;font-weight:700;color:#6b5226">B군</p>
+            <p class="body40">주민과 공무원이<br>여러 차례 토론했다</p>
+            <p class="body40">→ 합의해서 시설을 세움</p>
+          </div>
+        </div>
+      </div>
+      <p class="footer">Ⅸ-1 정치와 민주주의 · 10</p>
+    </section>
+
+    <section class="slide" id="sl-f2" style="background:#fbf9f4">
+      <h2>민주적 생활양식</h2><div style="position:absolute;left:416px;top:300px;width:1376px;display:flex;flex-direction:column;gap:28px"><p class="body40" data-build="0.5" style="color:#4b5563">민주주의를 생활 속에서 실천하는 태도</p><div style="display:flex;gap:32px;height:440px"><div data-build="2" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:24px"><p style="font-size:48px;font-weight:700;color:#6b5226;line-height:1.2">관용</p><p class="body40" style="font-size:36px">생각이 다른 사람을<br>인정하고 존중한다</p></div><div data-build="10" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:24px"><p style="font-size:48px;font-weight:700;color:#6b5226;line-height:1.2">대화와 타협</p><p class="body40" style="font-size:36px">서로 한발씩 물러서<br>함께 답을 찾는다</p></div><div data-build="18" style="flex:1;background:#fff;border:3px solid #e6dcc5;border-radius:24px;padding:36px 32px;display:flex;flex-direction:column;gap:24px"><p style="font-size:48px;font-weight:700;color:#6b5226;line-height:1.2">다수결과<br>소수 의견 존중</p><p class="body40" style="font-size:36px">많은 쪽을 따르되<br>적은 쪽 목소리도 듣는다</p></div></div></div>
+    </section>
+
+    <section class="slide" id="sl-q2" style="background:#fbf3e4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <p class="eyebrow" style="color:#9a4f17">생각해 보기</p>
+        <h2 style="font-size:64px;line-height:1.25">시가 주민 의견을 묻지 않고 시설 부지를 정해 반발을 샀다. 무엇이 빠졌을까?</h2>
+      </div>
+      <div style="position:absolute;left:576px;top:500px;width:1216px;display:flex;flex-direction:column;gap:32px" data-build="6">
+        <div style="display:flex;gap:32px"><div class="opt" data-ans="1">① 민주적 의사 결정 과정</div><div class="opt" data-ans="0">② 빠른 공사 진행</div></div><div style="display:flex;gap:32px"><div class="opt" data-ans="0">③ 충분한 예산 확보</div><div class="opt" data-ans="0">④ 전문가의 설계</div></div>
+      </div>
+      <div class="bubble" style="left:152px;top:520px" data-build="2">무엇을 안 했을까?</div>
+    </section>
+
+    <section class="slide" id="sl-q3" style="background:#fbf3e4">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <p class="eyebrow" style="color:#9a4f17">생각해 보기</p>
+        <h2 style="font-size:64px;line-height:1.25">학급 투표로 체험 학습 장소를 정한 뒤 지켜야 할 태도로 알맞은 것은?</h2>
+      </div>
+      <div style="position:absolute;left:576px;top:500px;width:1216px;display:flex;flex-direction:column;gap:32px" data-build="6">
+        <div style="display:flex;gap:32px"><div class="opt" data-ans="1">① 반대한 친구의 의견도 들어 본다</div><div class="opt" data-ans="0">② 반대한 친구는 따로 보낸다</div></div><div style="display:flex;gap:32px"><div class="opt" data-ans="0">③ 투표 결과를 비밀로 한다</div><div class="opt" data-ans="0">④ 다음부터는 투표하지 않는다</div></div>
+      </div>
+      <div class="bubble" style="left:152px;top:520px" data-build="2">투표 다음엔?</div>
+    </section>
+
+    <section class="slide" id="sl-end" style="background:#efe8d8">
+      <div style="display:flex;flex-direction:column;gap:40px">
+        <h2>오늘 배운 것</h2>
+        <div style="display:flex;flex-direction:column;gap:24px;width:1200px">
+          <div class="card" data-build="2">① <b>정치</b>는 공동체의 갈등을 조정·해결하는 활동</div>
+          <div class="card" data-build="7">② 정치는 문제 해결, 질서 유지, 방향 제시를 한다</div>
+          <div class="card" data-build="12">③ <b>민주주의</b>: 관용, 대화와 타협, 소수 의견 존중</div>
+        </div>
+        <p style="font-size:36px;color:#4b5563" data-build="17">다음 시간: 민주 정치는 어떻게 발전해 왔을까</p>
+      </div>
+    </section>
+
+    <!-- 캐릭터 리그: 부위별 그룹, CSS로 포즈·동작 -->
+    <div id="char">
+      <svg viewBox="0 0 400 400" width="400" height="400">
+        <ellipse cx="200" cy="372" rx="110" ry="14" fill="#1a2b3c" opacity="0.08"/>
+        <g id="arm-l"><path d="M98 250 C 70 262, 60 290, 76 300" stroke="#ffd166" stroke-width="30" stroke-linecap="round" fill="none"/></g>
+        <g id="arm-r"><path d="M302 250 C 330 262, 340 290, 324 300" stroke="#ffd166" stroke-width="30" stroke-linecap="round" fill="none"/></g>
+        <g class="head">
+          <path d="M200 92 C 205 60, 240 40, 262 48 C 258 74, 232 96, 204 100 Z" fill="#6cc26b"/>
+          <path d="M204 100 C 218 86, 236 70, 252 58" stroke="#3f9a4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M200 92 C 195 62, 164 46, 146 54 C 150 76, 174 94, 198 98 Z" fill="#8fd67e"/>
+          <path d="M200 96 C 300 96, 330 190, 318 260 C 306 330, 260 362, 200 362 C 140 362, 94 330, 82 260 C 70 190, 100 96, 200 96 Z" fill="#ffd166"/>
+          <ellipse cx="200" cy="300" rx="78" ry="46" fill="#ffe29a"/>
+          <g class="eye-open"><circle cx="160" cy="208" r="14" fill="#2b2d42"/><circle cx="165" cy="203" r="5" fill="#fff"/></g>
+          <g class="eye-open"><circle cx="240" cy="208" r="14" fill="#2b2d42"/><circle cx="245" cy="203" r="5" fill="#fff"/></g>
+          <g class="eye-happy"><path d="M144 212 Q 160 196 176 212" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M224 212 Q 240 196 256 212" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+          <path class="brow" d="M140 184 Q 160 176 180 186" stroke="#2b2d42" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path class="mouth-smile" d="M176 250 Q 200 272 224 250" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path class="mouth-flat" d="M184 254 Q 200 250 218 258" stroke="#2b2d42" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <g class="mouth-open"><path d="M178 246 Q 200 282 222 246 Z" fill="#2b2d42"/><path d="M186 258 Q 200 270 214 258 Z" fill="#ff7f8f"/></g>
+          <ellipse cx="130" cy="238" rx="18" ry="10" fill="#ff9f8a" opacity="0.7"/>
+          <ellipse cx="270" cy="238" rx="18" ry="10" fill="#ff9f8a" opacity="0.7"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="subs" id="subs"></div>
+</div>
+
+<div class="ctrl">
+  <button class="primary" id="play">▶ 재생</button>
+  <button id="prev">‹ 이전</button>
+  <button id="next">다음 ›</button>
+  <div class="prog"><i id="bar"></i></div>
+  <span class="time" id="time">0:00 / 5:42</span>
+  <label class="tog"><input type="checkbox" id="tts" checked> 음성</label>
+  <label class="tog"><input type="checkbox" id="auto" checked> 자동 넘김</label>
+</div>
+<div class="scenes" id="list"></div>
+<p class="note">음성은 브라우저 내장 한국어 TTS를 씁니다. 기기에 한국어 음성이 없으면 자막과 타이머로만 진행되며, 녹음 파일로 바꿀 수 있습니다. 퀴즈 보기는 눌러서 확인할 수 있습니다.</p>
+</div>
+
+<script>
+// 스토리보드 데이터: storyboard.json의 장면 정보 + 캐릭터 좌표(1920×1080 기준)
+const SCENES=[
+ {"id": "cover", "label": "표지", "dur": 20, "pose": "basic", "size": 480, "x": 1280, "y": 420, "enter": "walk", "from": 700, "acts": [{"at": 3, "a": "wave"}], "nar": "안녕하세요. 오늘은 정치가 무엇인지, 그리고 왜 민주주의가 필요한지 알아봅니다. 정치라고 하면 멀게 느껴지지만, 사실 우리 교실에서도 날마다 일어나고 있어요.", "subs": ["안녕하세요. 오늘은 정치가 무엇인지,\n그리고 왜 민주주의가 필요한지 알아봅니다.", "정치라고 하면 멀게 느껴지지만,", "사실 우리 교실에서도\n날마다 일어나고 있어요."]},
+ {"id": "s1", "label": "01 정치란", "dur": 14, "pose": "point", "size": 340, "x": 1380, "y": 580, "enter": "walk", "from": 600, "acts": [], "nar": "사람이 모여 살면 생각이 서로 다를 수밖에 없습니다. 의견이 부딪칠 때, 우리는 어떻게 해야 할까요?", "subs": ["사람이 모여 살면\n생각이 서로 다를 수밖에 없습니다.", "의견이 부딪칠 때,\n우리는 어떻게 해야 할까요?"]},
+ {"id": "c1", "label": "정치의 뜻", "dur": 26, "pose": "point", "size": 320, "x": 1424, "y": 560, "enter": "fade", "acts": [{"at": 9, "a": "nod"}], "nar": "정치를 넓게 보면, 공동체 안에서 생기는 갈등을 조정하고 해결해 가는 모든 활동을 말합니다. 좁게 보면 국가 권력을 얻고 지키고 쓰는 활동, 흔히 뉴스에서 보는 정치이고요.", "subs": ["정치를 넓게 보면,", "공동체 안에서 생기는 갈등을\n조정하고 해결해 가는 모든 활동입니다.", "좁게 보면 국가 권력을\n얻고 지키고 쓰는 활동,", "흔히 뉴스에서 보는 정치이고요."]},
+ {"id": "b1", "label": "생활 속 정치", "dur": 30, "pose": "basic", "size": 220, "x": 1572, "y": 680, "enter": "fade", "acts": [], "nar": "생활 속에서 예를 찾아볼까요? 아파트 주차장의 전기차 충전 구역, 최저 임금을 얼마로 할지, 학교 급식에 채식하는 날을 둘지. 그리고 우리 반 청소 당번을 정하는 일까지. 모두 서로 다른 의견을 맞춰 가는 정치입니다.", "subs": ["생활 속에서 예를 찾아볼까요?", "아파트 주차장의 전기차 충전 구역,", "최저 임금을 얼마로 할지,", "급식에 채식하는 날을 둘지.", "우리 반 청소 당번을 정하는 일까지.", "모두 다른 의견을 맞춰 가는 정치입니다."]},
+ {"id": "f1", "label": "정치의 역할", "dur": 26, "pose": "point", "flip": true, "size": 200, "x": 128, "y": 720, "enter": "fade", "acts": [], "nar": "그렇다면 정치는 어떤 역할을 할까요? 첫째, 함께 결정해서 공동체의 문제를 풉니다. 둘째, 갈등을 조정해 사회 질서를 지킵니다. 셋째, 공동체가 앞으로 나아갈 방향을 정해 줍니다.", "subs": ["정치는 어떤 역할을 할까요?", "첫째, 함께 결정해서\n공동체의 문제를 풉니다.", "둘째, 갈등을 조정해\n사회 질서를 지킵니다.", "셋째, 공동체가 나아갈\n방향을 정해 줍니다."]},
+ {"id": "b2", "label": "정치가 없다면", "dur": 24, "pose": "basic", "size": 220, "x": 1572, "y": 680, "enter": "fade", "acts": [], "nar": "왜 정치가 꼭 있어야 할까요? 쓸 수 있는 자원은 한정되어 있는데 사람마다 원하는 것은 다릅니다. 갈등을 그냥 두면 공동체가 흔들리죠. 그래서 함께 정하고, 정한 것을 따르는 과정이 필요합니다.", "subs": ["왜 정치가 꼭 있어야 할까요?", "자원은 한정되어 있는데\n사람마다 원하는 것은 다릅니다.", "갈등을 그냥 두면\n공동체가 흔들리죠.", "그래서 함께 정하고 따르는\n과정이 필요합니다."]},
+ {"id": "q1", "label": "확인 1", "dur": 26, "pose": "curious", "size": 320, "x": 128, "y": 632, "enter": "rise", "acts": [{"at": 3, "a": "bob"}, {"at": 22, "a": "happy"}], "pause": {"at": 12, "len": 5}, "quiz": true, "nar": "여러분이 확인해 볼 차례입니다. 넷 가운데 넓은 의미의 정치는 무엇일까요? 여러 사람의 의견을 맞추는 일을 찾아보세요. 5초 드릴게요.", "nar2": "정답은 2번, 학급 회의로 청소 당번을 정하는 일입니다. 여러 사람의 의견을 조정하니까요.", "subs": ["여러분이 확인해 볼 차례입니다.", "넷 가운데 넓은 의미의\n정치는 무엇일까요?", "(생각할 시간)", "정답은 2번, 학급 회의로\n청소 당번을 정하는 일입니다."]},
+ {"id": "s2", "label": "02 민주주의", "dur": 14, "pose": "point", "size": 340, "x": 1380, "y": 580, "enter": "walk", "from": 600, "acts": [], "nar": "정치는 꼭 필요합니다. 그런데 누가, 어떤 방식으로 결정해야 할까요? 이제 민주주의를 살펴봅니다.", "subs": ["정치는 꼭 필요합니다.", "그런데 누가, 어떤 방식으로\n결정해야 할까요?", "이제 민주주의를 살펴봅니다."]},
+ {"id": "c2", "label": "민주주의의 뜻", "dur": 26, "pose": "point", "size": 320, "x": 1424, "y": 560, "enter": "fade", "acts": [{"at": 10, "a": "nod"}], "nar": "민주주의는 한 사람이나 몇몇이 아니라, 모든 국민이 나라의 주인으로서 함께 다스리는 정치입니다. 오늘날에는 정치 제도를 넘어, 우리가 생활하는 태도와 방식까지 뜻하게 되었어요.", "subs": ["민주주의는 한 사람이나 몇몇이 아니라,", "모든 국민이 나라의 주인으로서\n함께 다스리는 정치입니다.", "오늘날에는 정치 제도를 넘어,", "생활하는 태도와 방식까지\n뜻하게 되었어요."]},
+ {"id": "b3", "label": "두 지역 비교", "dur": 32, "pose": "basic", "size": 220, "x": 1572, "y": 680, "enter": "fade", "acts": [], "nar": "두 지역을 비교해 볼게요. A시는 주민들에게 묻지 않고 시설 위치를 정했다가 거센 반발을 샀습니다. 반대로 B군은 주민과 공무원이 여러 번 모여 토론했고, 결국 합의를 이뤘습니다. 결정 과정에 참여할 수 있느냐가 결과를 바꾼 거죠.", "subs": ["두 지역을 비교해 볼게요.", "A시는 주민들에게 묻지 않고\n시설 위치를 정했다가", "거센 반발을 샀습니다.", "B군은 주민과 공무원이\n여러 번 모여 토론했고,", "결국 합의를 이뤘습니다.", "참여할 수 있느냐가\n결과를 바꾼 거죠."]},
+ {"id": "f2", "label": "민주적 생활양식", "dur": 28, "pose": "point", "flip": true, "size": 200, "x": 128, "y": 720, "enter": "fade", "acts": [], "nar": "민주주의는 생활 속 태도이기도 합니다. 나와 생각이 다른 사람을 인정하는 관용, 서로 한발씩 물러서는 대화와 타협. 그리고 다수결로 정하되 소수의 의견도 존중하는 태도가 필요합니다.", "subs": ["민주주의는 생활 속 태도이기도 합니다.", "생각이 다른 사람을 인정하는 관용,", "서로 한발씩 물러서는\n대화와 타협,", "다수결로 정하되 소수의 의견도\n존중하는 태도가 필요합니다."]},
+ {"id": "q2", "label": "확인 2", "dur": 26, "pose": "curious", "size": 320, "x": 128, "y": 632, "enter": "rise", "acts": [{"at": 3, "a": "bob"}, {"at": 22, "a": "happy"}], "pause": {"at": 12, "len": 5}, "quiz": true, "nar": "이번에는 앞에서 본 A시의 경우입니다. 주민들이 반발한 까닭은, 결정에서 무엇이 빠졌기 때문일까요? 5초 드릴게요.", "nar2": "정답은 1번, 민주적 의사 결정 과정입니다. 주민이 참여할 기회가 없었어요.", "subs": ["이번에는 앞에서 본 A시의 경우입니다.", "결정에서 무엇이\n빠졌기 때문일까요?", "(생각할 시간)", "정답은 1번,\n민주적 의사 결정 과정입니다."]},
+ {"id": "q3", "label": "확인 3", "dur": 26, "pose": "curious", "size": 320, "x": 128, "y": 632, "enter": "rise", "acts": [{"at": 3, "a": "bob"}, {"at": 22, "a": "happy"}], "pause": {"at": 12, "len": 5}, "quiz": true, "nar": "마지막 문제입니다. 투표로 체험 학습 장소를 정했어요. 그다음 우리가 지켜야 할 태도는 무엇일까요? 5초 드릴게요.", "nar2": "정답은 1번입니다. 다수결로 정했더라도 소수의 의견을 존중해야 해요.", "subs": ["마지막 문제입니다.", "투표로 정한 다음 지켜야 할\n태도는 무엇일까요?", "(생각할 시간)", "정답은 1번, 반대한 친구의\n의견도 들어 보는 것입니다."]},
+ {"id": "end", "label": "정리", "dur": 24, "pose": "celebrate", "size": 360, "x": 1400, "y": 540, "enter": "pop", "acts": [{"at": 19, "a": "jump"}], "nar": "오늘 배운 것을 정리합니다. 정치는 공동체의 갈등을 조정하고 해결하는 활동이고, 문제를 풀고 질서를 지키며 방향을 정합니다. 그리고 그 과정은 모두가 주인이 되는 민주적인 방식이어야 하죠. 다음 시간에는 민주 정치가 어떻게 발전해 왔는지 알아봅니다. 수고했어요.", "subs": ["오늘 배운 것을 정리합니다.", "정치는 공동체의 갈등을\n조정하고 해결하는 활동이고,", "문제를 풀고 질서를 지키며\n방향을 정합니다.", "그 과정은 민주적인\n방식이어야 하죠.", "다음 시간에는 민주 정치의\n발전을 알아봅니다. 수고했어요."]}
+];
+const TOTAL=SCENES.reduce((a,s)=>a+s.dur,0);
+const $=id=>document.getElementById(id);
+const stage=$("stage"),box=$("box"),ch=$("char"),subs=$("subs"),bar=$("bar"),timeEl=$("time");
+let cur=-1,t=0,playing=false,raf=null,last=0,timers=[],answered=false;
+
+function fit(){const s=box.clientWidth/1920;stage.style.transform=`scale(${s})`;}
+new ResizeObserver(fit).observe(box);fit();
+
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function speak(text){if(!$("tts").checked||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ko"));if(v)u.voice=v;u.onstart=()=>ch.classList.add("talk");u.onend=()=>ch.classList.remove("talk");speechSynthesis.speak(u);}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel();}catch(e){}ch.classList.remove("talk");}
+
+function setPose(sc){ch.className="";ch.classList.add(sc.pose);if(sc.flip)ch.classList.add("flip");
+ ch.style.left=sc.x+"px";ch.style.top=sc.y+"px";ch.style.width=sc.size+"px";ch.style.height=sc.size+"px";
+ ch.querySelector("svg").setAttribute("width",sc.size);ch.querySelector("svg").setAttribute("height",sc.size);}
+
+function show(i,autoplay){
+ if(i<0||i>=SCENES.length){stop();return;}
+ clearTimers();stopSpeak();cur=i;t=0;answered=false;
+ const sc=SCENES[i];
+ document.querySelectorAll(".slide").forEach(s=>s.classList.remove("on"));
+ const sl=$("sl-"+sc.id);sl.classList.add("on");
+ sl.querySelectorAll("[data-build]").forEach(el=>el.classList.remove("in"));
+ sl.querySelectorAll(".opt").forEach(o=>o.classList.remove("right","wrong"));
+ subs.textContent="";
+ // 캐릭터 등장
+ setPose(sc);void ch.offsetWidth;
+ if(sc.enter==="walk"){ch.style.setProperty("--walk-from",(sc.flip?-1:1)*sc.from+"px");ch.classList.add("anim-walk");}
+ else ch.classList.add("anim-"+sc.enter);
+ // 빌드
+ sl.querySelectorAll("[data-build]").forEach(el=>{const at=parseFloat(el.dataset.build)*1000;timers.push(setTimeout(()=>el.classList.add("in"),at));});
+ // 동작
+ sc.acts.forEach(a=>timers.push(setTimeout(()=>{
+   if(a.a==="happy"){ch.classList.remove("curious");ch.classList.add("happy","act-bob");setTimeout(()=>ch.classList.remove("act-bob"),1600);return;}
+   ch.classList.remove("act-"+a.a);void ch.offsetWidth;ch.classList.add("act-"+a.a);
+   setTimeout(()=>ch.classList.remove("act-"+a.a),2200);
+ },a.at*1000)));
+ // 자막: 내레이션 길이에 비례해 배분(퀴즈는 정답 자막을 pause 뒤로)
+ const narLen=sc.pause?sc.pause.at:sc.dur-2;
+ const lines=sc.quiz?sc.subs.slice(0,2):sc.subs;
+ lines.forEach((ln,k)=>timers.push(setTimeout(()=>subs.textContent=ln,k*(narLen/lines.length)*1000)));
+ if(sc.quiz){timers.push(setTimeout(()=>subs.textContent=sc.subs[2],sc.pause.at*1000));
+   timers.push(setTimeout(()=>{subs.textContent=sc.subs[3];speak(sc.nar2);revealAnswer(sl);},(sc.pause.at+sc.pause.len)*1000));}
+ speak(sc.nar);
+ document.querySelectorAll("#list button").forEach((b,k)=>b.classList.toggle("cur",k===i));
+ if(autoplay)start();
+}
+function revealAnswer(sl){sl.querySelectorAll(".opt").forEach(o=>o.classList.add(o.dataset.ans==="1"?"right":"wrong"));}
+function tick(now){if(!playing)return;t+=(now-last)/1000;last=now;
+ const done=SCENES.slice(0,cur).reduce((a,s)=>a+s.dur,0);
+ bar.style.width=((done+Math.min(t,SCENES[cur].dur))/TOTAL*100)+"%";timeEl.textContent=fmt(done+t)+" / "+fmt(TOTAL);
+ if(t>=SCENES[cur].dur){if($("auto").checked&&cur<SCENES.length-1){show(cur+1,true);return;}stop();return;}
+ raf=requestAnimationFrame(tick);}
+function start(){playing=true;$("play").textContent="❚❚ 일시정지";last=performance.now();raf=requestAnimationFrame(tick);}
+function stop(){playing=false;$("play").textContent="▶ 재생";cancelAnimationFrame(raf);clearTimers();stopSpeak();}
+
+$("play").onclick=()=>{if(playing){stop();}else if(cur<0||t>=SCENES[cur].dur){show(cur<0?0:cur,true);}else{show(cur,true);}};
+$("prev").onclick=()=>show(Math.max(0,cur-1),playing);
+$("next").onclick=()=>show(Math.min(SCENES.length-1,cur+1),playing);
+document.addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o||answered)return;answered=true;
+ o.classList.add(o.dataset.ans==="1"?"right":"wrong");const sl=o.closest(".slide");
+ if(o.dataset.ans!=="1")sl.querySelector('.opt[data-ans="1"]').classList.add("right");});
+SCENES.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=`${i+1}. ${s.label}<small>${s.dur}초 · ${s.pose}</small>`;b.onclick=()=>show(i,false);$("list").appendChild(b);});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click();if(e.key===" "){e.preventDefault();$("play").click();}});
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{};
+show(0,false);
+</script>
+
+<!-- edu-lesson-ops: 아래 블록만 추가됨. 위의 원래 페이지 코드는 손대지 않았다. -->
+<link rel="stylesheet" href="ops/ops-ui.css">
+<script src="ops/ops-config.js"></script>
+<script src="ops/ops-store.js"></script>
+<script src="ops/ops-core.js"></script>
+<script src="ops/ops-selfpace.js"></script>
+<!-- /edu-lesson-ops -->
+
+</body>
+</html>
